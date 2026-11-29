@@ -20,3 +20,11 @@ the make.fun bounty `best-physics-sandbox-game-20261129-0300`.
   writes `dossier.json` with the kit's `buildDossier`. Running it twice
   into different output directories produces byte-identical dossiers.
 - Self-test: `game/index.html?selftest=1` — all 6 checks pass.
+- Fix session (29 Nov 2026, recorded): brightened the palette to a daytime
+  look (blue sky, sun, clouds, green hills, brown dirt) after a mock-judge
+  read of the live Feed showed bright, dense scenes winning; rewrote the
+  `build` screenshot scene to a dense three-front build (5-level tower +
+  half-spanned bridge with a ghost plank over the gap + domino run mid-fall,
+  25 parts instead of 9). Re-verified after the fix: self-test 6/6, dossier
+  2x byte-identical, CDP playtest (click spawns a part, no console errors),
+  all four screenshots re-read visually.
