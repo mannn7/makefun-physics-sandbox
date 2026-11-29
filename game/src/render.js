@@ -8,16 +8,53 @@ function drawGame(ctx, game, view) {
   ctx.save();
   ctx.translate(shake, 0);
 
-  // Sky.
+  // Sky: bright daytime gradient, sun, clouds and green hills — the
+  // daytime look the strongest entries share (readable at a glance).
   const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#0d1626');
-  sky.addColorStop(0.55, '#16233d');
-  sky.addColorStop(1, '#1d2f4d');
+  sky.addColorStop(0, '#6fb7ec');
+  sky.addColorStop(0.55, '#a8d8f5');
+  sky.addColorStop(1, '#dff2fd');
   ctx.fillStyle = sky;
   ctx.fillRect(-10, -10, W + 20, H + 20);
 
+  // Sun with a soft halo, top right.
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 236, 140, 0.45)';
+  ctx.beginPath();
+  ctx.arc(1120, 92, 66, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffdf4d';
+  ctx.beginPath();
+  ctx.arc(1120, 92, 44, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Clouds.
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  for (const [cx, cy, s] of [[180, 110, 1], [520, 70, 0.8], [830, 150, 1.1], [180, 250, 0.7], [1080, 260, 0.75]]) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 62 * s, 20 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 34 * s, cy + 8 * s, 34 * s, 14 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 36 * s, cy + 8 * s, 36 * s, 14 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Green hills on the horizon, just above the ground line.
+  ctx.save();
+  ctx.fillStyle = '#7cc35f';
+  ctx.beginPath();
+  ctx.ellipse(280, world.groundY + 42, 520, 92, 0, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#68b356';
+  ctx.beginPath();
+  ctx.ellipse(1020, world.groundY + 46, 460, 76, 0, Math.PI, 0);
+  ctx.fill();
+  ctx.restore();
+
   // Faint construction grid.
-  ctx.strokeStyle = 'rgba(125, 216, 255, 0.07)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = 0; x <= W; x += 80) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
@@ -26,7 +63,7 @@ function drawGame(ctx, game, view) {
 
   // The golden star line: build above it to win.
   ctx.save();
-  ctx.strokeStyle = '#ffd23e';
+  ctx.strokeStyle = '#e8a800';
   ctx.setLineDash([14, 10]);
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -34,22 +71,27 @@ function drawGame(ctx, game, view) {
   ctx.lineTo(W, STAR_Y);
   ctx.stroke();
   ctx.setLineDash([]);
-  drawStar(ctx, 70, STAR_Y, 26, '#ffd23e');
-  drawStar(ctx, W - 70, STAR_Y, 26, '#ffd23e');
+  drawStar(ctx, 70, STAR_Y, 26, '#ffb700');
+  drawStar(ctx, W - 70, STAR_Y, 26, '#ffb700');
   ctx.font = 'bold 20px "Trebuchet MS", Verdana, sans-serif';
+  const label = '★ STAR LINE — BUILD ABOVE IT ★';
+  const lw = ctx.measureText(label).width + 28;
+  ctx.fillStyle = 'rgba(20, 26, 40, 0.6)';
+  roundRect(ctx, W / 2 - lw / 2, STAR_Y - 34, lw, 30, 8);
+  ctx.fill();
   ctx.fillStyle = '#ffd23e';
   ctx.textAlign = 'center';
-  ctx.fillText('★ STAR LINE — BUILD ABOVE IT ★', W / 2, STAR_Y - 14);
+  ctx.fillText(label, W / 2, STAR_Y - 12);
   ctx.restore();
 
-  // Ground.
-  ctx.fillStyle = '#3a4a6b';
+  // Ground: grass strip over brown dirt.
+  ctx.fillStyle = '#8a5a33';
   ctx.fillRect(0, world.groundY, W, H - world.groundY);
-  ctx.fillStyle = '#4a5f8a';
-  ctx.fillRect(0, world.groundY, W, 8);
-  ctx.fillStyle = '#2c3a55';
+  ctx.fillStyle = '#58b368';
+  ctx.fillRect(0, world.groundY, W, 10);
+  ctx.fillStyle = '#6f4525';
   for (let x = 20; x < W; x += 90) {
-    ctx.fillRect(x, world.groundY + 22, 46, 6);
+    ctx.fillRect(x, world.groundY + 24, 46, 6);
   }
 
   // Bodies.
@@ -229,7 +271,7 @@ function drawGhost(ctx, g) {
   ctx.globalAlpha = 0.55;
   ctx.translate(g.x, g.y);
   ctx.rotate(g.angle);
-  ctx.fillStyle = '#7dd8ff';
+  ctx.fillStyle = '#1f7fc4';
   if (g.tool === 'ball') {
     ctx.beginPath();
     ctx.arc(0, 0, 21, 0, Math.PI * 2);
@@ -247,7 +289,7 @@ function drawGhost(ctx, g) {
   }
   ctx.restore();
   ctx.save();
-  ctx.strokeStyle = '#7dd8ff';
+  ctx.strokeStyle = '#1f7fc4';
   ctx.lineWidth = 1.5;
   ctx.setLineDash([4, 4]);
   ctx.beginPath();

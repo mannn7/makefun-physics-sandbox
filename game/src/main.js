@@ -76,40 +76,69 @@ function sceneCollapse() {
 }
 
 function sceneBuild() {
+  // A build in progress on three fronts at once: a tower going up on the
+  // left, a bridge half-spanned in the middle (one plank missing — the
+  // ghost is about to fill the gap), and a domino run mid-fall on the
+  // right. ~26 parts, so the shot reads as a busy construction site.
   clearWorld(game);
-  const gy = game.world.groundY, cx = game.width / 2;
-  for (let i = 0; i < 3; i++) {
-    game.world.bodies.push(makeBody({
-      shape: 'box', x: cx - 60 + i * 60, y: gy - 21, w: 56, h: 42,
-      color: '#ff9f43', label: 'box', restitution: 0.1, friction: 0.6,
-    }));
+  const gy = game.world.groundY;
+
+  // Left: a five-level tower, slightly imperfect, still growing.
+  // (x=480: clear of the HOW TO PLAY panel, which covers the left edge.)
+  const tx = 480;
+  const box = (x, y, color, angle) => game.world.bodies.push(makeBody({
+    shape: 'box', x, y, w: 56, h: 42, color, label: 'box',
+    angle: angle || 0, restitution: 0.1, friction: 0.6,
+  }));
+  const plank = (x, y, w, color, angle) => game.world.bodies.push(makeBody({
+    shape: 'box', x, y, w, h: 14, color, label: 'plank',
+    angle: angle || 0, restitution: 0.1, friction: 0.7,
+  }));
+  box(tx - 28, gy - 21, '#ff9f43');
+  box(tx + 28, gy - 21, '#00b894');
+  plank(tx, gy - 49, 190, '#d63031');
+  box(tx - 28, gy - 77, '#fdcb6e');
+  box(tx + 28, gy - 77, '#e17055');
+  plank(tx, gy - 105, 190, '#6c5ce7');
+  box(tx - 28, gy - 133, '#e84393');
+  box(tx + 28, gy - 133, '#ff9f43', 0.05);
+  box(tx, gy - 175, '#00b894', -0.06);
+
+  // Middle: a bridge across two pillars, one plank short of finished.
+  // Deck planks rest exactly on the pillar tops (gy-133) so they settle
+  // flat instead of tipping; the gap between them is where the ghost goes.
+  for (const px of [680, 880]) {
+    for (let i = 0; i < 3; i++) {
+      box(px, gy - 21 - i * 42, i % 2 === 0 ? '#ff9f43' : '#fdcb6e');
+    }
   }
-  game.world.bodies.push(makeBody({
-    shape: 'box', x: cx, y: gy - 63, w: 190, h: 14,
-    color: '#d63031', label: 'plank', restitution: 0.1, friction: 0.7,
+  plank(745, gy - 133, 140, '#00cec9');
+  plank(915, gy - 133, 140, '#0984e3');
+
+  // Right: a domino run, the first three already down, the fourth leaning.
+  const dom = (x, y, angle, color) => game.world.bodies.push(makeBody({
+    shape: 'box', x, y, w: 16, h: 90, color, label: 'domino',
+    angle: angle || 0, restitution: 0.1, friction: 0.4,
   }));
-  game.world.bodies.push(makeBody({
-    shape: 'box', x: cx - 30, y: gy - 91, w: 56, h: 42,
-    color: '#e17055', label: 'box', restitution: 0.1, friction: 0.6,
-  }));
-  spawnBall(game, cx + 260, gy - 60);
-  spawnWheel(game, cx - 320, gy - 30);
-  // A small second stack on the left, so the scene reads as a build in progress.
-  game.world.bodies.push(makeBody({
-    shape: 'box', x: cx - 420, y: gy - 21, w: 56, h: 42,
-    color: '#00b894', label: 'box', restitution: 0.1, friction: 0.6,
-  }));
-  game.world.bodies.push(makeBody({
-    shape: 'box', x: cx - 420, y: gy - 63, w: 56, h: 42,
-    color: '#fdcb6e', label: 'box', restitution: 0.1, friction: 0.6,
-  }));
+  dom(948, gy - 14, 1.45, '#d63031');
+  dom(988, gy - 14, 1.42, '#6c5ce7');
+  dom(1028, gy - 14, 1.38, '#00cec9');
+  dom(1068, gy - 43, 0.5, '#fdcb6e');
+  dom(1108, gy - 45, 0, '#0984e3');
+  dom(1148, gy - 45, 0, '#d63031');
+  dom(1188, gy - 45, 0, '#6c5ce7');
+  dom(1228, gy - 45, 0, '#00cec9');
+
   stepN(20);
-  // Show the plank ghost mid-placement, as if the player is building.
+  // Show the plank ghost mid-placement over the bridge gap, as if the
+  // player is about to close the span. No message banner here: it would
+  // cover the structures at the bottom of the frame.
   input.setTool('plank');
-  input.view.ghost.x = cx + 120;
-  input.view.ghost.y = gy - 240;
-  input.view.ghost.angle = 0.25;
+  input.view.ghost.x = 830;
+  input.view.ghost.y = gy - 165;
+  input.view.ghost.angle = 0.12;
   input.view.ghost.tool = 'plank';
+  game.message = '';
 }
 
 function sceneGoal() {
